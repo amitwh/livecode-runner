@@ -1,0 +1,4 @@
+# Latest stable on PyPI, checked 2026-12-06 against pypi.org/pypi/<pkg>/json.
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+docker==7.2.0
