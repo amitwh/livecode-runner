@@ -1,0 +1,39 @@
+# The socket is the whole point of this service: it spawns the sandbox
+# containers. DOCKER_GID differs per host (970 on hs, 983 on ubs2) and comes
+# from the application's environment.
+#
+# The static `livecode` alias on the coolify network is what the LMS's
+# livecode_url points at (http://livecode:8000) — it survives redeploys,
+# unlike Coolify's per-deploy uuid-timestamp aliases.
+services:
+  livecode:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: livecode-runner:${SOURCE_COMMIT:-local}
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID:-970}"
+    networks:
+      coolify:
+        aliases:
+          - livecode
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 8s
+    mem_limit: 512m
+    environment:
+      DOCKER_GID: ${DOCKER_GID:-970}
+
+networks:
+  coolify:
+    external: true
